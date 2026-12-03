@@ -1,6 +1,7 @@
 import customtkinter as ctk
 from tkinter import messagebox
 from models.storage import PacientesStorage
+from models.report_templates import load_report_templates
 # Helper para format_cpf ? Melhor duplicar ou importar static
 from app import AplicacaoCarneLeao
 # Para evitar circular imports, duplicarei os helpers estáticos ou moverei para um utils comum.
@@ -28,6 +29,7 @@ class CadastroPacientesWindow(ctk.CTkToplevel):
         # O arquivo de pacientes depende do profissional logado, passado pelo parent ou controller
         self.storage = PacientesStorage(pacientes_file)
         self.editing_id = None
+        self.report_templates = load_report_templates()
 
         self.setup_ui()
         self.load_data()
@@ -98,8 +100,8 @@ class CadastroPacientesWindow(ctk.CTkToplevel):
         gera_frame = ctk.CTkFrame(row_frame, fg_color="transparent")
         gera_frame.pack(side="left", fill="x", expand=True, padx=(5, 0))
         ctk.CTkLabel(gera_frame, text="Gera Relatório").pack(anchor="w")
-        gera_cb = ctk.CTkComboBox(gera_frame, values=["Sim", "Não", "_RelatorioTemplateCamila.docx", "_RelatorioTemplateCarimboFem.docx", "_RelatorioTemplateCarimboFemCid32.docx",
-                                  "_RelatorioTemplateCarimboMasc.docx", "_RelatorioTemplateDanilo.docx", "_RelatorioTemplateDigitalFem.docx", "_RelatorioTemplateDigitalMasc.docx"])
+        gera_cb = ctk.CTkComboBox(
+            gera_frame, values=["Sim", "Não", *self.report_templates])
         gera_cb.pack(fill="x")
         gera_cb.set("")
         self.entries['gera_relatorio'] = gera_cb
@@ -160,16 +162,7 @@ class CadastroPacientesWindow(ctk.CTkToplevel):
         # Normalizar opções de combo (garantir valores esperados)
         if 'genero' in data and data['genero'] not in ('Fem', 'Masc'):
             data['genero'] = ''
-        valid_relatorio_values = (
-            'Sim', 'Não',
-            '_RelatorioTemplateCamila.docx',
-            '_RelatorioTemplateCarimboFem.docx',
-            '_RelatorioTemplateCarimboFemCid32.docx',
-            '_RelatorioTemplateCarimboMasc.docx',
-            '_RelatorioTemplateDanilo.docx',
-            '_RelatorioTemplateDigitalFem.docx',
-            '_RelatorioTemplateDigitalMasc.docx'
-        )
+        valid_relatorio_values = ('Sim', 'Não', *self.report_templates)
         if 'gera_relatorio' in data and data['gera_relatorio'] not in valid_relatorio_values:
             data['gera_relatorio'] = ''
 
